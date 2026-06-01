@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日月光投控 - 互動式學習網頁</title>
+  
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              light: '#f8fafc',
+              dark: '#0f172a',
+              accent1: '#14b8a6', // Teal 500
+              accent2: '#10b981', // Emerald 500
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- 引入 FontAwesome 圖示 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* 翻轉字卡專用 CSS */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .group:hover .group-hover\:rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 font-sans flex flex-col h-screen overflow-hidden">
+
+  <!-- ==========================================
+       全局頂端列 (Top Bar)
+  ========================================== -->
+  <header class="fixed top-0 left-0 w-full h-16 bg-white/95 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 shadow-sm z-50 flex justify-between items-center px-4 md:px-6 backdrop-blur-md transition-colors">
+    <div class="flex items-center">
+      <button onclick="toggleMobileMenu()" class="lg:hidden mr-4 text-slate-600 dark:text-slate-300 text-2xl focus:outline-none">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="font-extrabold text-xl md:text-2xl bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-emerald-500 cursor-pointer truncate max-w-[200px] sm:max-w-none" onclick="navigate('hero')">
+        ASE Group 4
+      </div>
+    </div>
+    
+    <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
+      <button onclick="speakCurrentPage()" class="p-2 md:p-3 rounded-full hover:bg-teal-50 dark:hover:bg-slate-700 text-teal-600 dark:text-teal-400 transition flex items-center shrink-0" title="語音導覽 (朗讀當前頁面)">
+        <i class="fa-solid fa-volume-high text-lg"></i>
+        <span class="hidden md:inline-block ml-2 text-sm font-medium" data-i18n="nav.voice">語音導覽</span>
+      </button>
+      <div class="w-px h-6 bg-slate-300 dark:bg-slate-600 mx-1"></div>
+      <button onclick="toggleLang()" class="p-2 md:p-3 rounded-full hover:bg-teal-50 dark:hover:bg-slate-700 text-teal-600 dark:text-teal-400 transition shrink-0" title="Language">
+        <i class="fa-solid fa-language text-xl"></i>
+      </button>
+      <button onclick="toggleTheme()" class="p-2 md:p-3 rounded-full hover:bg-teal-50 dark:hover:bg-slate-700 text-teal-600 dark:text-teal-400 transition shrink-0" title="Theme">
+        <i id="theme-icon" class="fa-solid fa-moon text-xl"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 pt-16 overflow-hidden">
+    <!-- ==========================================
+         左側導覽列 (Sidebar)
+    ========================================== -->
+    <aside id="sidebar" class="fixed lg:static left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 shadow-xl lg:shadow-none z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col flex-shrink-0">
+      <div class="flex-1 overflow-y-auto py-6 flex flex-col space-y-2 px-4">
+        <a href="#" onclick="navigate('team'); return false;" data-target="team" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-users w-6"></i> <span data-i18n="nav.team">團隊介紹</span>
+        </a>
+        <a href="#" onclick="navigate('company'); return false;" data-target="company" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-briefcase w-6"></i> <span data-i18n="nav.company">公司簡介</span>
+        </a>
+        <a href="#" onclick="navigate('market'); return false;" data-target="market" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-arrow-trend-up w-6"></i> <span data-i18n="nav.market">市場分析</span>
+        </a>
+        <a href="#" onclick="navigate('resources'); return false;" data-target="resources" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-gem w-6"></i> <span data-i18n="nav.resources">資源評價</span>
+        </a>
+        <a href="#" onclick="navigate('strategy'); return false;" data-target="strategy" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-medal w-6"></i> <span data-i18n="nav.strategy">成長策略</span>
+        </a>
+        <a href="#" onclick="navigate('jobs'); return false;" data-target="jobs" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-user-tie w-6"></i> <span data-i18n="nav.jobs">職缺資訊</span>
+        </a>
+        <a href="#" onclick="navigate('quiz'); return false;" data-target="quiz" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center">
+          <i class="fa-solid fa-circle-play w-6"></i> <span data-i18n="nav.quiz">互動問答</span>
+        </a>
+        <a href="#" onclick="navigate('references'); return false;" data-target="references" class="nav-link px-4 py-3 rounded-lg hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400 text-slate-700 dark:text-slate-300 transition-colors font-medium flex items-center border-t border-slate-200 dark:border-slate-700 mt-2 pt-4">
+          <i class="fa-solid fa-link w-6"></i> <span data-i18n="nav.references">引用資料</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ==========================================
+         主內容區 (Main Content)
+    ========================================== -->
+    <main id="main-scroll-area" class="flex-1 overflow-y-auto overflow-x-hidden w-full flex flex-col relative">
+
+      <div id="page-container" class="flex-1 w-full max-w-[100vw]">
+
+        <!-- Hero 首頁區塊 -->
+        <section id="hero" class="page-section min-h-[calc(100vh-4rem)] flex items-center justify-center py-16 lg:py-20 px-6 lg:px-12 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-teal-400/20 rounded-full blur-3xl dark:bg-teal-900/30"></div>
+            <div class="absolute top-40 -left-40 w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl dark:bg-emerald-900/20"></div>
+          </div>
+          
+          <div class="max-w-6xl mx-auto w-full flex flex-col lg:flex-row items-center justify-between gap-12">
+            <div class="w-full lg:w-1/2 text-center lg:text-left z-10">
+              <h1 data-i18n="hero.title" class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-4 lg:mb-6 bg-clip-text text-transparent bg-gradient-to-r from-teal-600 to-emerald-500 dark:from-teal-400 dark:to-emerald-300 break-words leading-tight">
+                日月光投資控股
+              </h1>
+              <p data-i18n="hero.subtitle" class="text-xl sm:text-2xl mb-4 font-medium text-slate-700 dark:text-slate-300 break-words">全球半導體封裝與測試製造服務領導者</p>
+              <p data-i18n="hero.desc" class="text-base sm:text-lg mb-10 text-slate-500 dark:text-slate-400 break-words">
+                1142 國際策略管理 - 第四組期末專案 (G4_日月光投控)
+              </p>
+              <div class="flex flex-col sm:flex-row justify-center lg:justify-start w-full gap-4">
+                <button onclick="navigate('company')" class="w-full sm:w-auto flex justify-center items-center px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 text-white hover:from-teal-700 hover:to-emerald-600 transition font-bold shadow-lg shadow-teal-500/30 text-lg">
+                  <span data-i18n="hero.startBtn">開始探索</span> <i class="fa-solid fa-chevron-right ml-2"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="w-full lg:w-1/2 relative group perspective-1000">
+              <div class="absolute inset-0 bg-gradient-to-tr from-teal-500 to-emerald-500 rounded-3xl transform rotate-3 scale-105 opacity-20 group-hover:rotate-6 transition-transform duration-500"></div>
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="ASE Semiconductor Technology" class="relative rounded-3xl shadow-2xl w-full object-cover h-64 sm:h-80 md:h-96 transform transition-transform duration-500 hover:-translate-y-2 border border-white/20">
+            </div>
+          </div>
+        </section>
+
+        <!-- 翻轉字卡: 團隊介紹 (Team) -->
+        <section id="team" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 bg-slate-100 dark:bg-slate-800/50 transition-colors w-full overflow-hidden">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 flex items-center justify-center text-slate-800 dark:text-white break-words">
+              <i class="fa-solid fa-users mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="team.title">第四組 團隊成員</span>
+            </h2>
+            <p data-i18n="team.desc" class="mb-10 lg:mb-12 text-slate-500 dark:text-slate-400 text-base lg:text-lg break-words px-2">滑鼠懸停或點擊卡片查看組員負責項目 (翻轉字卡展示)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" id="team-container">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 公司簡介 (Company) -->
+        <section id="company" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 max-w-5xl mx-auto w-full overflow-hidden">
+          <div class="border-b pb-4 border-slate-200 dark:border-slate-700 mb-8 lg:mb-10 flex flex-col md:flex-row justify-between items-start md:items-end">
+            <h2 class="text-3xl md:text-4xl font-bold flex items-center text-slate-800 dark:text-white break-words">
+              <i class="fa-solid fa-briefcase mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="company.title">公司簡介與架構</span>
+            </h2>
+          </div>
+          
+          <div class="w-full mb-10 lg:mb-12 rounded-3xl overflow-hidden shadow-2xl relative group">
+            <div class="absolute inset-0 bg-slate-900/20 group-hover:bg-transparent transition duration-500 z-10"></div>
+            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="ASE Company Building" class="w-full h-48 sm:h-64 lg:h-80 object-cover transform transition-transform duration-700 group-hover:scale-105">
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+            <div class="p-6 lg:p-8 rounded-3xl bg-white shadow-xl shadow-slate-200/50 dark:shadow-none dark:bg-slate-800 transition-colors border border-slate-100 dark:border-slate-700 break-words">
+              <div class="w-12 h-12 bg-teal-100 dark:bg-teal-900/50 rounded-xl flex items-center justify-center mb-5 lg:mb-6 shrink-0">
+                <i class="fa-solid fa-clock-rotate-left text-teal-600 dark:text-teal-400 text-xl"></i>
+              </div>
+              <h3 data-i18n="company.historyTitle" class="text-xl lg:text-2xl font-bold mb-3 lg:mb-4 text-slate-800 dark:text-white">歷史與背景</h3>
+              <p data-i18n="company.history" class="leading-relaxed text-slate-600 dark:text-slate-300 text-base lg:text-lg">日月光投控 (ASE Technology Holding) 成立於2018年，由日月光半導體與矽品精密合併組成。致力於提供半導體封裝測試製造服務 (ATM) 及電子代工服務 (EMS)。</p>
+            </div>
+            <div class="space-y-6 lg:space-y-8">
+              <div class="p-6 lg:p-8 rounded-3xl bg-white shadow-xl shadow-slate-200/50 dark:shadow-none dark:bg-slate-800 transition-colors border border-slate-100 dark:border-slate-700 break-words">
+                 <h3 data-i18n="company.structureTitle" class="text-lg lg:text-xl font-bold mb-3 text-emerald-600 dark:text-emerald-400">組織與架構</h3>
+                 <p data-i18n="company.structure" class="leading-relaxed text-slate-600 dark:text-slate-300 text-base">組織架構涵蓋兩大事業體：半導體封裝測試 (ATM) 與電子製造服務 (EMS)，在全球擁有眾多營運據點。</p>
+              </div>
+              <div class="p-6 lg:p-8 rounded-3xl bg-white shadow-xl shadow-slate-200/50 dark:shadow-none dark:bg-slate-800 transition-colors border border-slate-100 dark:border-slate-700 break-words">
+                 <h3 data-i18n="company.financialTitle" class="text-lg lg:text-xl font-bold mb-3 text-amber-500 dark:text-amber-400">財務資訊快覽</h3>
+                 <p data-i18n="company.financial" class="leading-relaxed text-slate-600 dark:text-slate-300 text-base">財務表現亮眼，持續投入高階封裝技術研發，每股盈餘 (EPS) 表現穩健，為台灣主力之科技巨擘。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 市場分析 (Market) -->
+        <section id="market" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 bg-teal-50/50 dark:bg-slate-800/80 transition-colors w-full overflow-hidden">
+          <div class="max-w-5xl mx-auto">
+            <div class="mb-8 lg:mb-12 text-center">
+              <h2 class="text-3xl md:text-4xl font-bold flex items-center justify-center text-slate-800 dark:text-white break-words">
+                <i class="fa-solid fa-arrow-trend-up mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="market.title">市場分析</span>
+              </h2>
+              <p class="mt-4 text-slate-500 dark:text-slate-400">滑鼠懸停或點擊卡片查看詳細分析</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8" id="market-container">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 資源評價 (Resources) -->
+        <section id="resources" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 max-w-5xl mx-auto w-full overflow-hidden">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 flex items-center text-slate-800 dark:text-white break-words">
+            <i class="fa-solid fa-gem mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="resources.title">資源評價 (VRIO)</span>
+          </h2>
+          <p data-i18n="resources.desc" class="mb-8 lg:mb-10 text-slate-500 dark:text-slate-400 text-base lg:text-lg break-words">透過 VRIO 架構盤點日月光投控之核心資源與競爭優勢</p>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8" id="resources-container">
+            <!-- JS 動態生成 -->
+          </div>
+        </section>
+
+        <!-- 成長策略 (Strategy) -->
+        <section id="strategy" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 bg-slate-100 dark:bg-slate-800/50 transition-colors w-full overflow-hidden">
+          <div class="max-w-5xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 flex items-center text-slate-800 dark:text-white break-words">
+              <i class="fa-solid fa-medal mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="strategy.title">成長策略</span>
+            </h2>
+            <p data-i18n="strategy.desc" class="mb-8 lg:mb-10 text-slate-500 dark:text-slate-400 text-base lg:text-lg break-words">日月光投控未來的發展佈局與核心策略</p>
+            <div class="space-y-4" id="strategy-container">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 104 職缺快覽 (Jobs) -->
+        <section id="jobs" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 max-w-5xl mx-auto w-full overflow-hidden">
+          <h2 data-i18n="jobs.title" class="text-3xl md:text-4xl font-bold mb-8 lg:mb-10 text-center text-slate-800 dark:text-white break-words">104 職缺快覽 (模擬資訊)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" id="jobs-container">
+             <!-- JS 動態生成 -->
+          </div>
+        </section>
+
+        <!-- 互動問答 小測驗 (Quiz) -->
+        <section id="quiz" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 max-w-3xl mx-auto text-center w-full overflow-hidden">
+          <h2 class="text-3xl md:text-4xl font-bold mb-8 lg:mb-10 flex justify-center items-center text-slate-800 dark:text-white break-words">
+            <i class="fa-solid fa-circle-play mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="quiz.title">互動問答 (小測驗)</span>
+          </h2>
+          <div class="p-6 sm:p-8 md:p-12 rounded-[2rem] shadow-2xl shadow-teal-500/10 bg-white dark:bg-slate-800 transition-colors border border-slate-100 dark:border-slate-700 w-full">
+            <h3 data-i18n="quiz.question" class="text-lg sm:text-xl md:text-2xl font-bold mb-6 lg:mb-8 text-slate-800 dark:text-slate-100 break-words">日月光投控主要提供哪兩大核心服務？</h3>
+            <div class="space-y-3 sm:space-y-4" id="quiz-container">
+              <!-- JS 動態生成選項 -->
+            </div>
+            <div id="quiz-feedback" class="mt-6 sm:mt-8 p-4 sm:p-5 rounded-2xl font-bold text-base sm:text-lg hidden transition-all break-words"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             引用資料 (References) - (更新：擴增資料來源內容並改為網格排版)
+        ========================================== -->
+        <section id="references" class="page-section hidden min-h-[calc(100vh-4rem)] py-16 lg:py-20 px-4 sm:px-6 bg-slate-100 dark:bg-slate-900 transition-colors border-t border-slate-200 dark:border-slate-800 w-full overflow-hidden">
+          <div class="max-w-5xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 flex items-center text-slate-800 dark:text-white break-words">
+              <i class="fa-solid fa-link mr-3 lg:mr-4 text-teal-500 shrink-0"></i> <span data-i18n="references.title">引用資料</span>
+            </h2>
+            <p data-i18n="references.desc" class="mb-8 lg:mb-10 text-slate-500 dark:text-slate-400 text-base lg:text-lg break-words">本專案之資料內容與網頁設計參考以下來源：</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6" id="references-container">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+        </section>
+
+      </div> <!-- End of page-container -->
+
+      <!-- ==========================================
+           頁尾 Footer
+      ========================================== -->
+      <footer class="py-10 lg:py-12 text-center bg-slate-900 text-slate-400 transition-colors mt-auto w-full">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+          <p data-i18n="footer.course" class="text-xl sm:text-2xl font-bold mb-2 text-white break-words">1142 國際策略管理</p>
+          <p data-i18n="footer.teacher" class="text-base sm:text-lg mb-6 lg:mb-8 font-medium text-teal-400 break-words">授課教師：梅筱珍 | 助教：戴子然、王毓翰</p>
+          <div data-i18n="footer.aiNote" class="p-4 sm:p-5 text-xs sm:text-sm rounded-xl text-left bg-slate-800 border border-slate-700 leading-relaxed text-slate-300 break-words">
+            【專案聲明】本網頁專案為團隊共同協作整合完成。在開發過程中，團隊使用 AI 工具協助框架生成、網頁切版與部分文案潤飾，並由全體組員共同審閱、修改與優化，以符合課程學術誠信原則。
+          </div>
+          <p class="mt-8 lg:mt-10 text-[10px] sm:text-xs opacity-50 tracking-widest break-words px-2">© 2026 國際策略管理 G4 日月光投控. All rights reserved.</p>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ==========================================
+       JavaScript 邏輯
+  ========================================== -->
+  <script>
+    // 1. 資料庫 (中英雙語) - 更新引用資料 (References) 清單
+    const content = {
+      zh: {
+        nav: { team: '團隊介紹', company: '公司簡介', market: '市場分析', resources: '資源評價', strategy: '成長策略', jobs: '職缺資訊', quiz: '互動問答', references: '引用資料', voice: '語音導覽' },
+        hero: { title: '日月光投資控股', subtitle: '全球半導體封裝與測試製造服務領導者', desc: '1142 國際策略管理 - 第四組期末專案 (G4_日月光投控)', startBtn: '開始探索' },
+        team: {
+          title: '第四組 團隊成員', desc: '滑鼠懸停或點擊卡片查看組員負責項目 (翻轉字卡展示)',
+          members: [
+            { name: '林于涵', role: '專案統籌 / 公司簡介', quote: '負責專案進度控管與日月光歷史沿革整理。' },
+            { name: '賴泯蓁', role: '網頁設計 / 互動功能', quote: '主導UI/UX設計、雙語切換與明暗模式開發。' },
+            { name: '陳儀庭', role: '市場分析 / 語音導覽', quote: '負責產業環境分析與語音導覽API串接。' },
+            { name: '江昀曈', role: '資源評價 / 成長策略', quote: '進行企業內部資源盤點與未來發展策略規劃。' },
+            { name: '陳莉媜', role: '互動問答 / 職缺搜集', quote: '設計知識小測驗與104人力銀行資料整合。' },
+            { name: '古紫庭', role: '資料統籌 / 網頁測試', quote: '協助統籌專案資料與網頁功能品質把關。' }
+          ]
+        },
+        company: {
+          title: '公司簡介與架構', historyTitle: '歷史與背景', structureTitle: '組織與架構', financialTitle: '財務資訊快覽',
+          history: '日月光投控 (ASE Technology Holding) 成立於2018年，由日月光半導體與矽品精密合併組成。致力於提供半導體封裝測試製造服務 (ATM) 及電子代工服務 (EMS)。',
+          structure: '組織架構涵蓋兩大事業體：半導體封裝測試 (ATM) 與電子製造服務 (EMS)，在全球擁有眾多營運據點。',
+          financial: '財務表現亮眼，持續投入高階封裝技術研發，每股盈餘 (EPS) 表現穩健，為台灣主力之科技巨擘。'
+        },
+        market: {
+          title: '市場分析',
+          items: [
+            { title: '市場機會', text: 'AI晶片需求爆發、車用電子普及、HPC高效能運算需求增加。', color: 'emerald', icon: 'fa-lightbulb' },
+            { title: '競爭威脅', text: '地緣政治風險、中國大陸封測廠崛起、供應鏈重組挑戰。', color: 'amber', icon: 'fa-triangle-exclamation' },
+            { title: '產業優勢', text: '全球市佔率第一，具備2.5D/3D IC先進封裝領先技術。', color: 'teal', icon: 'fa-crown' }
+          ]
+        },
+        resources: {
+          title: '資源評價 (VRIO)', desc: '透過 VRIO 架構盤點日月光投控之核心資源與競爭優勢',
+          items: [
+            { title: 'Value (有價值的資源)', text: '擁有全球最大封裝測試產能與先進的 2.5D/3D IC 封裝技術 (如 VIPack 平台)，能有效降低客戶生產成本並大幅提升晶片效能。', icon: 'fa-sack-dollar', color: 'teal' },
+            { title: 'Rarity (稀缺的資源)', text: '具備高度整合的 EMS (電子代工) 與 ATM (封測) 協同服務能力。在全球市場上，鮮少有競爭對手能提供同等規模的「一條龍」服務。', icon: 'fa-gem', color: 'indigo' },
+            { title: 'Imitability (難以模仿性)', text: '累積數十年的專利技術壁壘、龐大的資本支出門檻，以及與台積電等國際大廠的深厚合作夥伴與信任關係，極難被輕易複製。', icon: 'fa-shield-halved', color: 'rose' },
+            { title: 'Organization (組織的配合)', text: '完善的全球化佈局與高度自動化的智慧工廠，加上近年積極推動的 ESG 永續管理與綠色供應鏈，使企業能充分發揮資源潛力。', icon: 'fa-sitemap', color: 'emerald' }
+          ]
+        },
+        strategy: {
+          title: '成長策略', desc: '日月光投控未來的發展佈局與核心策略',
+          points: [
+            '擴大高階封裝產能 (如VIPack平台)。',
+            '深化全球供應鏈合作，分散地緣政治風險。',
+            '推動綠色製造與ESG永續發展。',
+            '積極佈局車用電子與AI人工智慧相關應用。'
+          ]
+        },
+        jobs: {
+          title: '104 職缺快覽 (模擬資訊)', skillLabel: '技能要求：',
+          positions: [
+            { title: '先進封裝研發工程師', skill: '半導體製程、材料科學、AutoCAD', salary: '月薪 60,000 - 90,000' },
+            { title: 'ESG永續管理師', skill: '碳盤查、溫室氣體認證、專案管理', salary: '月薪 50,000 - 75,000' },
+            { title: '自動化設備工程師', skill: 'PLC、機電整合、設備維護', salary: '月薪 45,000 - 70,000' }
+          ]
+        },
+        quiz: {
+          title: '互動問答 (小測驗)', question: '日月光投控主要提供哪兩大核心服務？',
+          options: ['晶圓代工與IC設計', '半導體封裝測試(ATM)與電子代工服務(EMS)', '記憶體製造與面板組裝', '軟體開發與雲端運算'],
+          correct: 1, correctMsg: '答對了！日月光投控的兩大核心事業為ATM與EMS。', wrongMsg: '答錯囉，請再想想！提示：與封測及代工有關。'
+        },
+        references: {
+          title: '引用資料', desc: '本專案之資料內容與網頁設計參考以下來源：',
+          // ▼ 新增的引用資料列表 ▼
+          list: [
+            { source: '網頁設計與配色參考', url: 'https://jeremywang0121.github.io/CDPS_First-Place-in-114_webpage-competition/', linkText: '第一名得獎網頁作品', icon: 'fa-pen-ruler' },
+            { source: '公司簡介與發展策略', url: 'https://www.aseglobal.com/', linkText: '日月光投控官方網站', icon: 'fa-globe' },
+            { source: '職缺快覽模擬資料', url: 'https://www.104.com.tw/', linkText: '104 人力銀行', icon: 'fa-briefcase' },
+            { source: '專案高畫質配圖', url: 'https://unsplash.com/', linkText: 'Unsplash (無版權圖庫)', icon: 'fa-image' }
+          ]
+        },
+        footer: {
+          course: '1142 國際策略管理', teacher: '授課教師：梅筱珍 | 助教：戴子然、王毓翰',
+          aiNote: '【專案聲明】本網頁專案為團隊共同協作整合完成。在開發過程中，團隊使用 AI 工具協助框架生成、網頁切版與部分文案潤飾，並由全體組員共同審閱、修改與優化，以符合課程學術誠信原則。'
+        }
+      },
+      en: {
+        nav: { team: 'Team', company: 'Company', market: 'Market', resources: 'Resources', strategy: 'Strategy', jobs: 'Careers', quiz: 'Quiz', references: 'References', voice: 'Listen' },
+        hero: { title: 'ASE Technology Holding', subtitle: 'Global Leader in Semiconductor Assembly and Test Services', desc: '1142 Strategic Management - Group 4 Term Project', startBtn: 'Start Exploring' },
+        team: {
+          title: 'Group 4 Members', desc: 'Hover or click the cards to see member roles',
+          members: [
+            { name: 'Yu-Han Lin', role: 'Project Manager', quote: 'Manages schedule and compiled ASE history.' },
+            { name: 'Min-Zhen Lai', role: 'Web Design', quote: 'Lead UI/UX, bilingual toggle and dark mode.' },
+            { name: 'Yi-Ting Chen', role: 'Market Analysis', quote: 'Market research and Web Speech API integration.' },
+            { name: 'Yun-Tong Jiang', role: 'Strategy', quote: 'Internal resource evaluation and growth planning.' },
+            { name: 'Li-Zhen Chen', role: 'Quiz & Jobs', quote: 'Designed the interactive quiz and career data.' },
+            { name: 'Zi-Ting Gu', role: 'Data Coord. & QA', quote: 'Assists in data coordination and website quality assurance.' }
+          ]
+        },
+        company: {
+          title: 'Company Overview', historyTitle: 'History & Background', structureTitle: 'Structure', financialTitle: 'Financials',
+          history: 'ASE Technology Holding was established in 2018 through the merger of ASE and SPIL. It focuses on Assembly Testing Manufacturing (ATM) and Electronic Manufacturing Services (EMS).',
+          structure: 'The organization consists of two main business units: ATM and EMS, with numerous global operations.',
+          financial: 'Outstanding financial performance with continuous investment in advanced packaging R&D. Stable EPS makes it a leading tech giant.'
+        },
+        market: {
+          title: 'Market Analysis',
+          items: [
+            { title: 'Opportunities', text: 'Booming AI chip demand, automotive electronics, HPC needs.', color: 'emerald', icon: 'fa-lightbulb' },
+            { title: 'Threats', text: 'Geopolitical risks, rise of Chinese OSATs, supply chain restructuring.', color: 'amber', icon: 'fa-triangle-exclamation' },
+            { title: 'Strengths', text: 'Global #1 market share, leading 2.5D/3D IC advanced packaging tech.', color: 'teal', icon: 'fa-crown' }
+          ]
+        },
+        resources: {
+          title: 'Resource Evaluation', desc: 'Assessing ASE\'s core resources and advantages using the VRIO framework',
+          items: [
+            { title: 'Value', text: 'Possesses the world\'s largest AT capacity and advanced 2.5D/3D IC packaging tech (e.g., VIPack), effectively reducing costs and boosting chip performance.', icon: 'fa-sack-dollar', color: 'teal' },
+            { title: 'Rarity', text: 'Highly integrated EMS and ATM synergistic capabilities. Few competitors globally can offer such a comprehensive "one-stop" service at this scale.', icon: 'fa-gem', color: 'indigo' },
+            { title: 'Imitability', text: 'Decades of patent barriers, massive capital expenditure thresholds, and deep partnerships with giants like TSMC make it extremely hard to replicate.', icon: 'fa-shield-halved', color: 'rose' },
+            { title: 'Organization', text: 'A well-established global footprint, smart factories, and active ESG/green supply chain management allow full utilization of its resource potential.', icon: 'fa-sitemap', color: 'emerald' }
+          ]
+        },
+        strategy: {
+          title: 'Growth Strategy', desc: 'ASE\'s future layout and core strategies',
+          points: [
+            'Expand advanced packaging capacity (e.g., VIPack platform).',
+            'Deepen global supply chain cooperation to mitigate geopolitical risks.',
+            'Promote green manufacturing and ESG sustainability.',
+            'Actively deploy automotive electronics and AI applications.'
+          ]
+        },
+        jobs: {
+          title: '104 Career Snapshot', skillLabel: 'Skills: ',
+          positions: [
+            { title: 'Advanced Packaging R&D Eng.', skill: 'Semiconductor Process, Materials, AutoCAD', salary: '60K - 90K NTD' },
+            { title: 'ESG Sustainability Specialist', skill: 'Carbon Footprint, GHG Protocol, PM', salary: '50K - 75K NTD' },
+            { title: 'Automation Equipment Eng.', skill: 'PLC, Mechatronics, Maintenance', salary: '45K - 70K NTD' }
+          ]
+        },
+        quiz: {
+          title: 'Interactive Quiz', question: 'What are the two core services provided by ASE?',
+          options: ['Foundry & IC Design', 'Assembly Testing (ATM) & Electronic Manufacturing (EMS)', 'Memory & Panel Assembly', 'Software & Cloud Computing'],
+          correct: 1, correctMsg: 'Correct! ASE\'s main businesses are ATM and EMS.', wrongMsg: 'Wrong, try again! Hint: Related to packaging and EMS.'
+        },
+        references: {
+          title: 'References', desc: 'Project content and design were referenced from the following sources:',
+          // ▼ 新增的引用資料列表 ▼
+          list: [
+            { source: 'Design & Color Scheme', url: 'https://jeremywang0121.github.io/CDPS_First-Place-in-114_webpage-competition/', linkText: '1st Place Winning Webpage', icon: 'fa-pen-ruler' },
+            { source: 'Company Info & Strategy', url: 'https://www.aseglobal.com/', linkText: 'ASE Official Website', icon: 'fa-globe' },
+            { source: 'Career Data Mockup', url: 'https://www.104.com.tw/', linkText: '104 Job Bank', icon: 'fa-briefcase' },
+            { source: 'Project Images', url: 'https://unsplash.com/', linkText: 'Unsplash (Free Images)', icon: 'fa-image' }
+          ]
+        },
+        footer: {
+          course: '1142 International Strategic Management', teacher: 'Professor: Hsiao-Chen Mei | TA: Tzu-Jan Tai, Yu-Han Wang',
+          aiNote: '[Project Statement] This webpage is a collaborative team effort. AI tools were used to assist with framework generation, UI layout, and text refinement. All contents were reviewed by the team to adhere to academic integrity.'
+        }
+      }
+    };
+
+    // 2. 狀態變數
+    let currentLang = 'zh';
+    let isDarkMode = false;
+    let currentPageId = 'hero';
+
+    // 3. 初始化與頁面切換機制
+    function init() {
+      renderDynamicContent();
+      navigate('hero');
+    }
+
+    function navigate(pageId) {
+      currentPageId = pageId;
+      
+      const sections = document.querySelectorAll('.page-section');
+      sections.forEach(sec => sec.classList.add('hidden'));
+      const targetSection = document.getElementById(pageId);
+      if (targetSection) {
+        targetSection.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('bg-teal-50', 'dark:bg-slate-700', 'text-teal-600', 'dark:text-teal-400', 'font-bold');
+        link.classList.add('text-slate-700', 'dark:text-slate-300');
+        if (link.getAttribute('data-target') === pageId) {
+          link.classList.add('bg-teal-50', 'dark:bg-slate-700', 'text-teal-600', 'dark:text-teal-400', 'font-bold');
+          link.classList.remove('text-slate-700', 'dark:text-slate-300');
+        }
+      });
+
+      toggleMobileMenu(true);
+      
+      const mainScrollArea = document.getElementById('main-scroll-area');
+      if (mainScrollArea) {
+        mainScrollArea.scrollTop = 0;
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // 4. 功能：語言切換與渲染
+    function toggleLang() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const keys = el.getAttribute('data-i18n').split('.');
+        let text = content[currentLang];
+        keys.forEach(k => text = text[k]);
+        if(text && typeof text === 'string') el.innerText = text;
+      });
+      renderDynamicContent();
+      document.getElementById('quiz-feedback').classList.add('hidden');
+    }
+
+    function renderDynamicContent() {
+      const t = content[currentLang];
+
+      const teamHtml = t.team.members.map(m => `
+        <div class="group relative w-full h-64 sm:h-72 perspective-1000 cursor-pointer">
+          <div class="w-full h-full transition-transform duration-700 transform-style-3d group-hover:rotate-y-180">
+            <div class="absolute inset-0 flex flex-col items-center justify-center rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none backface-hidden bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 w-full overflow-hidden p-4">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-teal-400 to-emerald-500 mb-4 sm:mb-6 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold shadow-inner shrink-0">
+                ${m.name.charAt(0)}
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 truncate w-full text-center">${m.name}</h3>
+            </div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center rounded-3xl shadow-xl px-4 sm:px-6 text-center backface-hidden rotate-y-180 bg-gradient-to-br from-teal-600 to-emerald-700 text-white border border-teal-500/50 w-full overflow-hidden">
+              <h4 class="font-bold mb-2 sm:mb-3 text-base sm:text-lg break-words w-full">${m.role}</h4>
+              <p class="text-xs sm:text-sm opacity-90 leading-relaxed break-words line-clamp-4">"${m.quote}"</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('team-container').innerHTML = teamHtml;
+
+      const marketHtml = t.market.items.map((item, idx) => `
+        <div class="group relative w-full h-64 perspective-1000 cursor-pointer">
+          <div class="w-full h-full transition-transform duration-700 transform-style-3d group-hover:rotate-y-180">
+            <div class="absolute inset-0 flex flex-col items-center justify-center rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none backface-hidden bg-white dark:bg-slate-800 border-t-4 border-${item.color}-500 w-full p-6 text-center">
+              <div class="w-16 h-16 rounded-full bg-${item.color}-50 dark:bg-${item.color}-900/40 flex items-center justify-center mb-4">
+                <i class="fa-solid ${item.icon} text-3xl text-${item.color}-500 dark:text-${item.color}-400"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-slate-800 dark:text-slate-100 break-words">${item.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-400 dark:text-slate-500 mt-3">(點擊或懸停查看)</p>
+            </div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center rounded-3xl shadow-xl px-6 sm:px-8 text-center backface-hidden rotate-y-180 bg-gradient-to-br from-${item.color}-500 to-${item.color}-700 text-white w-full overflow-hidden border border-${item.color}-400/30">
+              <h4 class="font-bold mb-4 text-xl border-b border-white/30 pb-2 inline-block">${item.title}</h4>
+              <p class="text-sm sm:text-base opacity-95 leading-relaxed break-words">${item.text}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('market-container').innerHTML = marketHtml;
+
+      const resourcesHtml = t.resources.items.map((item) => `
+        <div class="p-6 lg:p-8 rounded-3xl bg-white shadow-xl shadow-slate-200/50 dark:shadow-none dark:bg-slate-800 transition-colors border border-slate-100 dark:border-slate-700 hover:border-${item.color}-400 dark:hover:border-${item.color}-500 group flex flex-col h-full overflow-hidden">
+          <div class="flex items-center mb-4 lg:mb-6">
+            <div class="w-14 h-14 bg-${item.color}-50 dark:bg-${item.color}-900/40 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid ${item.icon} text-2xl text-${item.color}-500 dark:text-${item.color}-400"></i>
+            </div>
+            <h3 class="text-xl lg:text-2xl font-bold ml-4 text-slate-800 dark:text-white break-words">${item.title}</h3>
+          </div>
+          <p class="text-base text-slate-600 dark:text-slate-300 leading-relaxed break-words flex-1">${item.text}</p>
+        </div>
+      `).join('');
+      document.getElementById('resources-container').innerHTML = resourcesHtml;
+
+      const strategyHtml = t.strategy.points.map(point => `
+        <div class="flex items-start p-5 sm:p-6 rounded-2xl bg-white shadow-md shadow-slate-200/50 border border-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:shadow-none hover:border-teal-300 dark:hover:border-teal-700 transition-colors w-full break-words">
+          <div class="bg-teal-100 dark:bg-teal-900/50 rounded-full p-2 mr-4 lg:mr-5 flex-shrink-0 mt-1">
+             <i class="fa-solid fa-check text-teal-600 dark:text-teal-400"></i>
+          </div>
+          <p class="text-base sm:text-lg text-slate-700 dark:text-slate-200 pt-1 leading-relaxed break-words w-full">${point}</p>
+        </div>
+      `).join('');
+      document.getElementById('strategy-container').innerHTML = strategyHtml;
+
+      const jobsHtml = t.jobs.positions.map(job => `
+        <div class="p-6 lg:p-8 rounded-3xl border-l-4 border-teal-500 bg-white shadow-xl shadow-slate-200/50 dark:shadow-none dark:bg-slate-800 dark:border-l-teal-500 break-words w-full h-full flex flex-col">
+          <h3 class="text-lg lg:text-xl font-bold mb-2 lg:mb-3 text-slate-800 dark:text-slate-100 break-words">${job.title}</h3>
+          <div class="text-xs lg:text-sm opacity-80 mb-4 lg:mb-6 text-slate-600 dark:text-slate-300 leading-relaxed break-words flex-1">${t.jobs.skillLabel}<br><span class="font-medium">${job.skill}</span></div>
+          <div class="text-teal-600 dark:text-teal-400 font-extrabold bg-teal-50 dark:bg-slate-700 inline-block px-3 py-2 sm:px-4 rounded-lg text-sm sm:text-base text-center w-fit">${job.salary}</div>
+        </div>
+      `).join('');
+      document.getElementById('jobs-container').innerHTML = jobsHtml;
+
+      const quizHtml = t.quiz.options.map((opt, idx) => `
+        <button onclick="checkQuiz(${idx})" class="w-full p-4 sm:p-5 rounded-2xl text-left transition bg-slate-50 border border-slate-200 hover:border-teal-400 hover:bg-teal-50 text-slate-800 dark:bg-slate-700/50 dark:border-slate-600 dark:hover:border-teal-500 dark:hover:bg-slate-700 dark:text-slate-200 font-medium text-sm sm:text-base lg:text-lg break-words flex items-start">
+          <span class="inline-block w-6 sm:w-8 font-bold text-teal-500 shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}.</span> 
+          <span class="break-words w-full">${opt}</span>
+        </button>
+      `).join('');
+      document.getElementById('quiz-container').innerHTML = quizHtml;
+
+      // ▼ 引用資料動態生成 ▼
+      const referencesHtml = t.references.list.map(ref => `
+        <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 hover:border-teal-400 dark:hover:border-teal-500 transition-colors flex items-start">
+          <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0 mr-4">
+            <i class="fa-solid ${ref.icon} text-teal-600 dark:text-teal-400"></i>
+          </div>
+          <div class="overflow-hidden w-full">
+            <p class="font-bold text-slate-800 dark:text-slate-200 mb-1 break-words">${ref.source}</p>
+            <a href="${ref.url}" target="_blank" class="inline-flex items-center text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 hover:underline break-all font-medium transition-colors text-sm sm:text-base">
+              ${ref.linkText} <i class="fa-solid fa-arrow-up-right-from-square ml-2 text-xs shrink-0"></i>
+            </a>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('references-container').innerHTML = referencesHtml;
+    }
+
+    // 5. 功能：明暗模式
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      const htmlEl = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      
+      if (isDarkMode) {
+        htmlEl.classList.add('dark');
+        icon.classList.remove('fa-moon');
+        icon.classList.add('fa-sun');
+      } else {
+        htmlEl.classList.remove('dark');
+        icon.classList.remove('fa-sun');
+        icon.classList.add('fa-moon');
+      }
+    }
+
+    // 6. 功能：全局語音導覽
+    function speakCurrentPage() {
+      window.speechSynthesis.cancel();
+      const t = content[currentLang];
+      let textToSpeak = '';
+
+      switch(currentPageId) {
+        case 'hero': textToSpeak = `${t.hero.title}. ${t.hero.subtitle}. ${t.hero.desc}`; break;
+        case 'team': textToSpeak = `${t.team.title}. ` + t.team.members.map(m => m.name + '負責' + m.role).join('。 '); break;
+        case 'company': textToSpeak = `${t.company.title}. ${t.company.historyTitle}: ${t.company.history} ${t.company.structureTitle}: ${t.company.structure}`; break;
+        case 'market': textToSpeak = `${t.market.title}. ` + t.market.items.map(i => i.title + ': ' + i.text).join('。 '); break;
+        case 'resources': textToSpeak = `${t.resources.title}. ` + t.resources.items.map(i => i.title + ': ' + i.text).join('。 '); break;
+        case 'strategy': textToSpeak = `${t.strategy.title}. ` + t.strategy.points.join('。 '); break;
+        case 'jobs': textToSpeak = `${t.jobs.title}. ` + t.jobs.positions.map(j => j.title + '，' + t.jobs.skillLabel + j.skill).join('。 '); break;
+        case 'quiz': textToSpeak = `${t.quiz.title}. ${t.quiz.question}`; break;
+        case 'references': textToSpeak = `${t.references.title}. ${t.references.desc} 包括：` + t.references.list.map(i => i.source).join('、'); break;
+        default: textToSpeak = t.hero.title;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      const voices = window.speechSynthesis.getVoices();
+      
+      if (currentLang === 'en') {
+        const enVoice = voices.find(v => v.lang === 'en-GB' && v.name.includes('Male')) || voices.find(v => v.lang.startsWith('en'));
+        if (enVoice) utterance.voice = enVoice;
+      } else {
+        const zhVoice = voices.find(v => v.name.includes('Yating')) || voices.find(v => v.lang.startsWith('zh'));
+        if (zhVoice) utterance.voice = zhVoice;
+      }
+      
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 7. 功能：測驗邏輯
+    function checkQuiz(selectedIndex) {
+      const t = content[currentLang];
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.className = 'mt-6 sm:mt-8 p-4 sm:p-5 rounded-2xl font-bold text-base sm:text-lg transition-all border break-words w-full';
+      
+      if (selectedIndex === t.quiz.correct) {
+        feedbackEl.innerText = t.quiz.correctMsg;
+        feedbackEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-900/30', 'dark:text-emerald-400', 'dark:border-emerald-800');
+      } else {
+        feedbackEl.innerText = t.quiz.wrongMsg;
+        feedbackEl.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200', 'dark:bg-amber-900/30', 'dark:text-amber-400', 'dark:border-amber-800');
+      }
+    }
+
+    // 8. 功能：手機版/平板側邊欄切換
+    function toggleMobileMenu(forceClose = false) {
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 1024) {
+        if (forceClose) {
+          sidebar.classList.add('-translate-x-full');
+        } else {
+          sidebar.classList.toggle('-translate-x-full');
+        }
+      }
+    }
+
+    // 網頁載入後執行初始化
+    window.onload = init;
+  </script>
+</body>
+</html>
